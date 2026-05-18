@@ -39,6 +39,14 @@ class MainActivity : AppCompatActivity() {
             useWideViewPort = true       // 웹사이트의 meta 태그(viewport)를 인식하도록 설정
             loadWithOverviewMode = true   // 페이지가 화면보다 크다면 화면 크기에 맞게 축소
             textZoom = 100               // 시스템 글자 크기 변경에 영향받지 않고 100% 기본 크기로 강제 고정
+
+            // ✨ 웹뷰 로그인 상태(쿠키) 유지를 위한 쿠키 매니저 설정
+            val cookieManager = android.webkit.CookieManager.getInstance()
+            cookieManager.setAcceptCookie(true)
+            cookieManager.setAcceptThirdPartyCookies(webView, true) // 서드파티 쿠키 허용 (필요시)
+
+            // 앱이 꺼지더라도 쿠키를 기기에 강제로 물리적으로 저장하도록 동기화 트리거
+            cookieManager.flush()
         }
 
         webView.webViewClient = WebViewClient()
@@ -67,4 +75,11 @@ class MainActivity : AppCompatActivity() {
             }
         })
     }
+
+    override fun onPause() {
+        super.onPause()
+        // 앱이 화면에서 가려지거나 꺼질 때 로그인 쿠키 상태를 디스크에 즉시 동기화
+        android.webkit.CookieManager.getInstance().flush()
+    }
+
 }
