@@ -21,6 +21,8 @@ class AppLockManager(context: Context) {
 
     companion object {
         private const val KEY_PIN_CODE = "pin_code"
+        // ✨ 추가: 생체인식 사용 여부를 저장할 키값
+        private const val KEY_USE_BIOMETRIC = "use_biometric"
     }
 
     /**
@@ -43,5 +45,19 @@ class AppLockManager(context: Context) {
     fun checkPinCode(inputPin: String): Boolean {
         val savedPin = sharedPreferences.getString(KEY_PIN_CODE, null)
         return savedPin == inputPin
+    }
+
+    /**
+     * 4. 사용자가 지문 인식을 쓰겠다고 체크했는지 설정 저장하기
+     */
+    fun setBiometricEnabled(enabled: Boolean) {
+        sharedPreferences.edit().putBoolean(KEY_USE_BIOMETRIC, enabled).apply()
+    }
+
+    /**
+     * 5. 이 사용자가 지문 인식을 켜놓은 상태인지 확인하기
+     */
+    fun isBiometricEnabled(): Boolean {
+        return sharedPreferences.getBoolean(KEY_USE_BIOMETRIC, false)
     }
 }
