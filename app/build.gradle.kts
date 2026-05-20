@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
+    // 이렇게 추가해 주시면 됩니다!
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -24,6 +26,10 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+        // ✨ debug 블록이 없다면 release 아래에 이렇게 통째로 추가해 줍니다.
+        debug {
+            applicationIdSuffix = ".debug"
         }
     }
     compileOptions {
@@ -67,4 +73,10 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     implementation("androidx.security:security-crypto:1.1.0-alpha06")//핀코드
     implementation("androidx.biometric:biometric:1.2.0-alpha05")//생체인식
+    // Firebase BoM (버전 관리용) 추가
+    implementation(platform("com.google.firebase:firebase-bom:33.1.0"))
+    // FCM 라이브러리 추가
+    implementation("com.google.firebase:firebase-messaging-ktx")
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
 }

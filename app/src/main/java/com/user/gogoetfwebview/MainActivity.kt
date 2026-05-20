@@ -5,6 +5,13 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import android.util.Log
+import com.google.firebase.messaging.FirebaseMessaging
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 
 class MainActivity : AppCompatActivity() {
 
@@ -72,6 +79,59 @@ class MainActivity : AppCompatActivity() {
                     isEnabled = false // 콜백 비활성화 후 앱 종료
                     onBackPressedDispatcher.onBackPressed()
                 }
+            }
+        })
+
+        // 예시: 로그인 성공 후 받아온 유저 이메일 (실제 앱 로그인 로직의 이메일 변수를 넣으시면 됩니다)
+        val userEmail = "escrito@gmail.com"
+
+        // 1. FCM 토큰 가져오기
+        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+            if (!task.isSuccessful) {
+                Log.w("FCM_TEST", "FCM 토큰 가져오기 실패", task.exception)
+                return@addOnCompleteListener
+            }
+
+            val token = task.result
+            Log.d("FCM_TEST", "내 디바이스 토큰: $token")
+
+            // 2. 토큰을 성공적으로 가져왔다면 라라벨 서버로 전송
+            sendTokenToServer(userEmail, token)
+        }
+    }
+
+    // 라라벨 서버로 이메일과 토큰을 전송하는 함수
+    private fun sendTokenToServer(email: String, token: String) {
+        // ⚠️ 본인의 라라벨 서버 주소로 변경해 주세요 (로컬 에뮬레이터라면 10.0.2.2 사용)
+        // 뒤에 꼭 슬래시(/)로 끝나야 합니다.
+        val baseUrl = "https://www.gogoetf.com/"
+
+        // Retrofit 빌드
+        val retrofit = Retrofit.Builder()
+            .baseUrl(baseUrl)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+
+        val apiService = retrofit.create(ApiService::class.java)
+//        val requestData = TokenRequest(email, token)
+
+        // 변경: 객체를 만들지 않고 값을 각각 직접 넘겨줍니다.
+        apiService.updateFcmToken(email, token).enqueue(object : Callback<TokenResponse> {
+            override fun onResponse(call: Call<TokenResponse>, response: Response<TokenResponse>) {
+                if (response.isSuccessful && response.body() != null) {
+                    val result = response.body()
+                    if (result!!.success) {
+                        Log.d("SERVER_FCM", "서버 저장 성공: ${result.message}")
+                    } else {
+                        Log.e("SERVER_FCM", "서버 로직 실패: ${result.message}")
+                    }
+                } else {
+                    Log.e("SERVER_FCM", "통신 실패 오류 코드: ${response.code()}")
+                }
+            }
+
+            override fun onFailure(call: Call<TokenResponse>, t: Throwable) {
+                Log.e("SERVER_FCM", "네트워크 통신 에러: ${t.message}")
             }
         })
     }

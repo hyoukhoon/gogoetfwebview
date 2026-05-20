@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "788763927508",
+    "project_id": "gogoetfpush",
+    "storage_bucket": "gogoetfpush.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:788763927508:android:f803ffd5d2f12f1c472c41",
+        "android_client_info": {
+          "package_name": "com.user.gogoetfwebview"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDiOPBG9d9XRc05BK11eIrCFn7yrxenkek"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:788763927508:android:b5308b8595fec105472c41",
+        "android_client_info": {
+          "package_name": "com.user.gogoetfwebview.debug"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDiOPBG9d9XRc05BK11eIrCFn7yrxenkek"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:788763927508:android:5bcbb75077776853472c41",
+        "android_client_info": {
+          "package_name": "com.user.gogoetfwebview.dev.debug"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDiOPBG9d9XRc05BK11eIrCFn7yrxenkek"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
