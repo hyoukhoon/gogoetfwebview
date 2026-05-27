@@ -56,7 +56,15 @@ class MainActivity : AppCompatActivity() {
             cookieManager.flush()
         }
 
-        webView.webViewClient = WebViewClient()
+        //webView.webViewClient = WebViewClient()
+        webView.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+
+                // 웹페이지 로딩이 끝나면 안전하게 FCM 토큰을 웹(라라벨)으로 던집니다.
+                getFcmToken()
+            }
+        }
 
         // 💡 여기에 본인의 실제 웹사이트 주소를 넣으세요!
         //webView.loadUrl("https://www.gogoetf.com")
@@ -96,7 +104,28 @@ class MainActivity : AppCompatActivity() {
             Log.d("FCM_TEST", "내 디바이스 토큰: $token")
 
             // 2. 토큰을 성공적으로 가져왔다면 라라벨 서버로 전송
-            sendTokenToServer(userEmail, token)
+            //sendTokenToServer(userEmail, token)
+        }
+
+        getFcmToken()
+    }
+
+    private fun getFcmToken() {
+        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+            if (!task.isSuccessful) {
+                Log.w("FCM_DEBUG", "FCM 토큰 발급 실패", task.exception)
+                return@addOnCompleteListener
+            }
+
+            // 발급 성공한 토큰
+            val token = task.result
+            Log.d("FCM_DEBUG", "발급된 FCM 토큰: $token")
+
+            // [추가] 웹뷰가 살아있다면, 라라벨 웹사이트의 자바스크립트 함수를 실행합니다.
+            // 여기 나오는 'setFcmToken'은 조금 이따가 라라벨에 만들 자바스크립트 함수 이름입니다.
+            runOnUiThread {
+                webView.evaluateJavascript("javascript:window.setFcmToken('$token');", null)
+            }
         }
     }
 
